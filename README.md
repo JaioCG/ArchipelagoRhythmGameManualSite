@@ -52,3 +52,8 @@ If this happens due to a version/region exlcusion issue, please open a GitHub is
 - [adm-zip](https://github.com/cthackers/adm-zip) in apworldGeneration
 
 Specific data sources and format scripts can be found in the [apworldGeneration/utils](https://github.com/jaiocg/ArchipelagoRhythmGameManualSite/tree/main/apworldGeneration/utils) folder.
+
+## Bugs and Issues
+
+- 🟨 **Locations Rework**: Currently every song gets 3 locations made, even ones that aren't in generation. Reworking this to use generated list, and only give one location for goal song for Victory item
+- 🟥 **Sheet in Slot Data**: Not set to update with game in js script, forced "Reverse Point". Temporarily fixed in website to match game name for CHUNITHM, will be fixed proper after the AP I'm doing.

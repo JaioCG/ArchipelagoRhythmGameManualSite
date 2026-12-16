@@ -89,7 +89,7 @@ class SheetCountPercentage(Range):
 	"""
 	Percentage of filler items to be replaced with music sheets.
 	"""
-	display_name = "Music Sheet Percentage"
+	display_name = "Music Sheet Count Percentage"
 	range_start = 50
 	range_end = 100
 	default = 80
@@ -98,7 +98,7 @@ class SheetWinPercentage(Range):
 	"""
 	Percentage of music sheets in the item pool that are needed to unlock the goal song.
 	"""
-	display_name = "Music Sheet Percentage"
+	display_name = "Music Sheet Win Percentage"
 	range_start = 50
 	range_end = 100
 	default = 100

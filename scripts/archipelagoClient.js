@@ -45,6 +45,11 @@ export async function attemptConnect() {
 			}
 		);
 
+		// TEMP FIX FOR SLOT DATA NOT BEING CORRECT FOR AP IM CURRENTLY DOING
+		if (sessionStorage.getItem('game') == 'CHUNITHM') {
+			slotData.sheet_name = 'Map Progress';
+		}
+
 		// Set up tracker
 		document.getElementById('tracker').textContent =
 			`${musicSheetCount} / ${slotData.required_sheet_amount} ${slotData.sheet_name}s to Goal.`;
