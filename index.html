@@ -1,103 +1,117 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Archipelago Rhythm Game Manual</title>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Archipelago Rhythm Game Manual</title>
 
-	<!-- CSS -->
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.blue.min.css">
-	<link rel="stylesheet" href="style.css">
+		<!-- CSS -->
+		<link
+			rel="stylesheet"
+			href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.blue.min.css"
+		/>
+		<link rel="stylesheet" href="style.css" />
 
-	<!-- Scripts -->
-	<script type="module" src="./scripts/utils.js" defer></script>
-	<script type="module" src="./scripts/loginManager.js" defer></script>
-	<script type="module" src="./scripts/archipelagoClient.js" defer></script>
-</head>
-<body>
-	<!-- Login Card -->
-	<article id="login-container">
-		<div>
-			This is the <b>new</b> version of this website, with support for a new apworld format that makes adding support for new games easier. If you're using the old version (from before August 10th), then visit <a href="v1/">the V1 page.</a>
-		</div>
-		<br /><br />
-
-		<form>
-			<fieldset>
-				<label>
-					Server Address
-					<input type="text" name="server" value="archipelago.gg" required />
-				</label>
-				<label>
-					Port
-					<input type="number" name="port" required />
-				</label>
-				<label>
-					Slot Name
-					<input type="text" name="slot" required />
-				</label>
-				<label>
-					Password (if needed)
-					<input type="password" name="password" />
-				</label>
-				<label>
-					Game
-					<select name="game" required>
-						<option selected disabled>Select game</option>
-						<option value="CHUNITHM">CHUNITHM</option>
-						<option value="maimai DX">maimai DX</option>
-						<option value="Project Sekai Colorful Stage">Project Sekai: Colorful Stage</option>
-						<option value="SOUND VOLTEX">SOUND VOLTEX</option>
-						<option value="WACCA">WACCA</option>
-					</select>
-				</label>
-			</fieldset>
-			
-			<input type="submit" value="Connect" />
-		</form>
-	</article>
-
-	<!-- Main UI -->
-	<div id="main-ui" class="hidden">
-		<!-- Chat -->
-		<section id="chat-container">
-			<div id="log" class="fake-textarea"></div>
-			<form id="chat-form">
-				<fieldset role="group">
-					<input type="text" id="chat-input" placeholder="Type your message..." />
-					<input type="submit" value="Send" />
+		<!-- Scripts -->
+		<script type="module" src="./scripts/utils.js" defer></script>
+		<script type="module" src="./scripts/loginManager.js" defer></script>
+		<script
+			type="module"
+			src="./scripts/archipelagoClient.js"
+			defer
+		></script>
+	</head>
+	<body>
+		<!-- Login Card -->
+		<article id="login-container">
+			<form>
+				<fieldset>
+					<label>
+						Server Address
+						<input
+							type="text"
+							name="server"
+							value="archipelago.gg"
+							required
+						/>
+					</label>
+					<label>
+						Port
+						<input type="number" name="port" required />
+					</label>
+					<label>
+						Slot Name
+						<input type="text" name="slot" required />
+					</label>
+					<label>
+						Password (if needed)
+						<input type="password" name="password" />
+					</label>
+					<label>
+						Game
+						<select name="game" required>
+							<option selected disabled>Select game</option>
+							<option value="CHUNITHM">CHUNITHM</option>
+							<option value="maimai DX">maimai DX</option>
+							<option value="SOUND VOLTEX">SOUND VOLTEX</option>
+							<option value="WACCA">WACCA</option>
+						</select>
+					</label>
 				</fieldset>
+
+				<input type="submit" value="Connect" />
 			</form>
-		</section>
+		</article>
 
-		<!-- Tracker -->
-		<section>
-			<h3 id="tracker" style="text-align: center;">X / X Music Sheets to Goal.</h3>
-		</section>
+		<!-- Main UI -->
+		<div id="main-ui" class="hidden">
+			<!-- Chat -->
+			<section id="chat-container">
+				<div id="log" class="fake-textarea"></div>
+				<form id="chat-form">
+					<fieldset role="group">
+						<input
+							type="text"
+							id="chat-input"
+							placeholder="Type your message..."
+						/>
+						<input type="submit" value="Send" />
+					</fieldset>
+				</form>
+			</section>
 
-		<!-- Locations Table -->
-		<section class="overflow-auto">
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">Song</th>
-						<th scope="col">Difficulty</th>
-						<th scope="col">Category</th>
-						<th scope="col">Version</th>
-					</tr>
-				</thead>
-				<tbody id="songs-list">
-					<tr id="goal-row">
-						<th scope="row">
-							<button id="goal-title" disabled><b>Goal:</b> Song Title</button>
-						</th>
-						<td id="goal-difficulty">Difficulty XX</td>
-						<td id="goal-category">Category</td>
-						<td id="goal-version">Version</td>
-					</tr>
-				</tbody>
-			</table>
-		</section>
-	</div>
-</body>
+			<!-- Tracker -->
+			<section>
+				<h3 id="tracker" style="text-align: center">
+					X / X Music Sheets to Goal.
+				</h3>
+			</section>
+
+			<!-- Locations Table -->
+			<section class="overflow-auto">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col">Song</th>
+							<th scope="col">Difficulty</th>
+							<th scope="col">Category</th>
+							<th scope="col">Version</th>
+						</tr>
+					</thead>
+					<tbody id="songs-list">
+						<tr id="goal-row">
+							<th scope="row">
+								<button id="goal-title" disabled>
+									<b>Goal:</b> Song Title
+								</button>
+							</th>
+							<td id="goal-difficulty">Difficulty XX</td>
+							<td id="goal-category">Category</td>
+							<td id="goal-version">Version</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+		</div>
+	</body>
 </html>

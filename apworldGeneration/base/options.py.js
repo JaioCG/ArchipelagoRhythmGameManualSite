@@ -1,146 +1,153 @@
 export const optionspy = (difficulties, useTenths, diffFloor, diffCeiling) => {
 	return `
-from Options import Range, ItemSet, OptionSet, PerGameCommonOptions, OptionGroup
 from dataclasses import dataclass
+from Options import Range, OptionSet, PerGameCommonOptions, OptionGroup
+from .songinfo import SONGS
+
 
 class StartingSongs(Range):
-    """The number of songs that will be unlocked from the start"""
-    range_start = 3
-    range_end = 10
-    default = 5
-    display_name = "Starting Song Count"
+	"""
+	The number of songs that will be unlocked from the start.
+	"""
+	display_name = "Starting Song Count"
+	range_start = 3
+	range_end = 10
+	default = 5
 
 class AdditionalSongs(Range):
-    """The total number of songs that will be placed in the randomization pool.
-    - This does not count any starting songs or the goal song.
-    - The final song count may be lower due to other settings.
-    """
-    range_start = 15
-    range_end = 500
-    default = 30
-    display_name = "Additional Song Count"
+	"""
+	The total number of songs that will be placed in the randomization pool.
+	This number does not count the starting songs or the goal song, and may change in generation due to other options.
+	"""
+	display_name = "Additional Song Count"
+	range_start = 15
+	range_end = 500
+	default = 30
 
-class DuplicateSongPercentage(Range):
-    """
-    Percentage of duplicate songs to place in remaining filler slots.
-    Duplicate songs are considered Useful and thus out of logic.
-    """
-    range_start = 0
-    range_end = 100
-    default = 100
-    display_name = "Duplicate Song Percentage"
+class FilteredDifficulties(OptionSet):
+	"""
+	Determines what difficulties will be used for song filtering.
+	This setting does not force you to play on specific difficulties, only impacting generation.
+	"""	
+	display_name = "Filtered Difficulties"
+	valid_keys = [${difficulties.map((d) => `"${d.name}"`).join(', ')}]
+	default = [${difficulties.map((d) => `"${d.name}"`).join(', ')}]
 
-class DifficultyOption(OptionSet):
-    """
-    Determines what difficulties to be selected for song filtering
-    This setting will not force you to play on any of the selected difficulties and intened to be used with the following intensity settings
-    """
-    display_name = "Difficulty Selection"
-    default = [${difficulties.map((diff) => `"${diff.name}"`).join(", ")}]
-    valid_keys = [${difficulties.map((diff) => `"${diff.name}"`).join(", ")}]
+class MinimumConstant(Range):
+	"""
+	Ensures filtered songs will have a chart higher (inclusive) than this constant.
+	"""
+	display_name = "Minimum Constant"
+	range_start = ${useTenths ? Math.floor(diffFloor * 10) : diffFloor}
+	range_end = ${useTenths ? Math.floor(diffCeiling * 10) : diffCeiling}
+	default = ${useTenths ? Math.floor(diffFloor * 10) : diffFloor}
 
-class MinLevel(Range):
-    """ 
-    Ensures chosen song will have a chart with an level value higher than this value${useTenths ? "\nNote: Number represented is the internal difficulty multiplied by 10." : ""}
-    """
-    range_start = ${useTenths ? Math.floor(diffFloor * 10) : diffFloor}
-    range_end = ${useTenths ? Math.floor(diffCeiling * 10) : diffCeiling}
-    default = ${useTenths ? Math.floor(diffFloor * 10) : diffFloor}
-    display_name = "Minimum Level"
+class MaximumConstant(Range):
+	"""
+	Ensures filtered songs will have a chart lower (inclusive) than this constant.
+	"""
+	display_name = "Maximum Constant"
+	range_start = ${useTenths ? Math.floor(diffFloor * 10) : diffFloor}
+	range_end = ${useTenths ? Math.floor(diffCeiling * 10) : diffCeiling}
+	default = ${useTenths ? Math.floor(diffCeiling * 10) : diffCeiling}
 
-class MaxLevel(Range):
-    """
-    Ensures chosen song will have a chart with an level value lower than this value${useTenths ? "\nNote: Number represented is the internal difficulty multiplied by 10." : ""}
-    """
-    range_start = ${useTenths ? Math.floor(diffFloor * 10) : diffFloor}
-    range_end = ${useTenths ? Math.floor(diffCeiling * 10) : diffCeiling}
-    default = ${useTenths ? Math.floor(diffCeiling * 10) : diffCeiling}
-    display_name = "Maximum Level"
+class IncludeVersions(OptionSet):
+	"""
+	Versions that will be used to generate songs (REQUIRED AT LEAST).
+	"""
+	display_name = "Include Versions"
+	versions_set = set()
+	for song in SONGS:
+		for sheet in song.sheets:
+			versions_set.add(sheet.version)
+	valid_keys = versions_set
+	default = frozenset()
+
+class ExcludeGroups(OptionSet):
+	"""
+	Remove specific exclusivities if you cannot access certain songs.
+	"""
+	display_name = "Exclude Groups"
+	exclusivities_set = set()
+	for song in SONGS:
+		for exclusivity in song.exclusivities:
+			exclusivities_set.add(exclusivity)
+	valid_keys = exclusivities_set
+	default = frozenset()
+
+class ExcludeSongs(OptionSet):
+	"""
+	Songs/groups that are guaranteed to not show up within generation.
+	"""
+	display_name = "Exclude Songs"
+	valid_keys = []
+	for song in SONGS:
+		valid_keys.append(song.title)
+	default = frozenset()
 
 class SheetCountPercentage(Range):
-    """Percentage of filler item to be replaced with music sheets."""
-    range_start = 50
-    range_end = 100
-    default = 80
-    display_name = "Music Sheet Percentage"
+	"""
+	Percentage of filler items to be replaced with music sheets.
+	"""
+	display_name = "Music Sheet Percentage"
+	range_start = 50
+	range_end = 100
+	default = 80
 
 class SheetWinPercentage(Range):
-    """The percentage of music sheets in the item pool that are needed to unlock the goal song."""
-    range_start = 50
-    range_end = 100
-    default = 80
-    display_name = "Music Sheets Needed to Win"
+	"""
+	Percentage of music sheets in the item pool that are needed to unlock the goal song.
+	"""
+	display_name = "Music Sheet Percentage"
+	range_start = 50
+	range_end = 100
+	default = 100
 
-class IncludeSongsPercentage(Range):
-    """
-    Percentage chance for songs in the included list to be chosen.
-    """
-    range_start = 0
-    range_end = 100
-    default = 100
-    display_name = "Include Songs Percentage"
+class GoalSongPool(OptionSet):
+	"""
+	Songs that are guaranteed to be part of the goal goal song pool.
+	If empty, the goal song will be chosen randomly from all filtered songs.
+	"""
+	display_name = "Goal Song Pool"
+	valid_keys = []
+	for song in SONGS:
+		valid_keys.append(song.title)
+	default = frozenset()
 
-class IncludeSongs(ItemSet):
-    """
-    These songs will be guaranteed* to show up within the seed.
-    - Difficulty options will affect these songs.
-    - Changing Include Songs Percentage from 100% will make it no longer guarenteed.
-    """
-    verify_item_name = True
-    display_name = "Include Songs"
 
-class ExcludeSongs(ItemSet):
-    """
-    These songs will be guaranteed to not show up within the seed.
-    
-    Note: Does not affect songs within the "Include Songs" list.
-    Note 2: Accepts versions and genres for more specific filtering.
-    """
-    verify_item_name = True
-    display_name = "Exclude Songs"
-
-class GoalSongPool(ItemSet):
-    """
-    Songs listed here will randomly chosen to be the goal song.
-    If empty, the goal song will be chosen randomly from all included songs.
-    """
-    verify_item_name = True
-    display_name = "Goal Song Pool"
-
-rg_option_groups = [
-    OptionGroup("Game Length Settings", [
-        SheetCountPercentage,
-        SheetWinPercentage,
-        StartingSongs,
-        AdditionalSongs,
-        DuplicateSongPercentage,
-    ]),
-    OptionGroup("Song Choice Settings", [
-        IncludeSongsPercentage,
-        IncludeSongs,
-        ExcludeSongs,
-        GoalSongPool,
-    ]),
-    OptionGroup("Difficulty Filtering Settings", [
-        DifficultyOption,
-        MinLevel,
-        MaxLevel,
-    ]),
-]
-
+# Define a dataclass that we put all of our options in
 @dataclass
-class rgOptions(PerGameCommonOptions):
-    starting_song_count: StartingSongs
-    additional_song_count: AdditionalSongs
-    duplicate_song_percentage: DuplicateSongPercentage
-    difficulty_option: DifficultyOption
-    min_level: MinLevel
-    max_level: MaxLevel
-    sheet_count_percentage: SheetCountPercentage
-    sheet_win_percentage: SheetWinPercentage
-    include_songs_percentage: IncludeSongsPercentage
-    include_songs: IncludeSongs
-    exclude_songs: ExcludeSongs
-    goal_song_pool: GoalSongPool
+class RGOptions(PerGameCommonOptions):
+	starting_song_count: StartingSongs
+	additional_song_count: AdditionalSongs
+	filtered_difficulties: FilteredDifficulties
+	minimum_constant: MinimumConstant
+	maximum_constant: MaximumConstant
+	include_versions: IncludeVersions
+	exclude_groups: ExcludeGroups
+	exclude_songs: ExcludeSongs
+	sheet_count_percentage: SheetCountPercentage
+	sheet_win_percentage: SheetWinPercentage
+	goal_song_pool: GoalSongPool
+
+
+# Group our options by similar type (looks nice on UI)
+option_groups = [
+	OptionGroup("Game Length Settings", [
+		StartingSongs,
+		AdditionalSongs,
+		SheetCountPercentage,
+		SheetWinPercentage
+	]),
+	OptionGroup("Song Filtering Settings", [
+		FilteredDifficulties,
+		MinimumConstant,
+		MaximumConstant,
+		IncludeVersions,
+		ExcludeGroups,
+		ExcludeSongs,
+		GoalSongPool
+	])
+]
 	`;
 };

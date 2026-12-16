@@ -1,60 +1,83 @@
 // Tool to generate apworldGeneration-formatted songs list from maimai DX data
 // Data sourced from https://arcade-songs.zetaraku.dev/maimai/
 import fs from 'fs';
-
-// Import file and make new temp folder
 const file = JSON.parse(fs.readFileSync(process.argv[2], 'utf-8'));
 
 let songs = [];
 file.songs.forEach((song) => {
-	if (song.category != "宴会場") {
-		let stdSheets = [];
-		let dxSheets = [];
-		song.sheets.forEach((sheet) => {
-			if (sheet.type === "std") {
-				stdSheets.push({
-					difficulty: sheet.internalLevelValue,
-					version: sheet.version,
-				});
-			} else if (sheet.type === "dx") {
-				dxSheets.push({
-					difficulty: sheet.internalLevelValue,
-					version: sheet.version,
-				});
-			}
-		});
+	if (song.category == '宴会場') {
+		return;
+	}
 
-		let exclusivities = [];
-		if (song.sheets[0].regions.jp && !song.sheets[0].regions.intl) {
-			exclusivities.push("Japan");
-		} else if (song.sheets[0].regions.intl && !song.sheets[0].regions.usa) {
-			exclusivities.push("Asia");
+	let STDsheets = [];
+	let DXsheets = [];
+	song.sheets.forEach((sheet) => {
+		if (sheet.type == 'std') {
+			STDsheets.push({
+				difficulty:
+					sheet.difficulty.charAt(0).toUpperCase() +
+					sheet.difficulty.slice(1),
+				constant: sheet.internalLevelValue,
+				version: sheet.version
+			});
+		} else if (sheet.type == 'dx') {
+			DXsheets.push({
+				difficulty:
+					sheet.difficulty.charAt(0).toUpperCase() +
+					sheet.difficulty.slice(1),
+				constant: sheet.internalLevelValue,
+				version: sheet.version
+			});
 		}
+	});
 
-		if (stdSheets.length > 0 && dxSheets.length > 0) {
+	let exclusivities = [];
+	if (
+		song.sheets[0].regions.jp == true &&
+		song.sheets[0].regions.intl == false &&
+		song.sheets[0].regions.usa == false
+	) {
+		exclusivities.push('Japan');
+	} else if (
+		song.sheets[0].regions.jp == false &&
+		song.sheets[0].regions.intl == true &&
+		song.sheets[0].regions.usa == false
+	) {
+		exclusivities.push('Asia');
+	}
+
+	if (
+		song.sheets[0].regions.jp == true ||
+		song.sheets[0].regions.intl == true
+	) {
+		if (STDsheets.length > 0 && DXsheets.length > 0) {
 			songs.push({
-				title: `(STD) ${song.title}`,
-				sheets: stdSheets,
+				title: `${song.title} (STD)`,
+				sheets: STDsheets,
 				exclusivities: exclusivities,
 				categories: [song.category]
 			});
-
 			songs.push({
-				title: `(DX) ${song.title}`,
-				sheets: dxSheets,
+				title: `${song.title} (DX)`,
+				sheets: DXsheets,
 				exclusivities: exclusivities,
 				categories: [song.category]
 			});
-		} else {
+		} else if (STDsheets.length > 0 && DXsheets == 0) {
 			songs.push({
 				title: `${song.title}`,
-				sheets: stdSheets.length > 0 ? stdSheets : dxSheets,
+				sheets: STDsheets,
+				exclusivities: exclusivities,
+				categories: [song.category]
+			});
+		} else if (STDsheets.length == 0 && DXsheets > 0) {
+			songs.push({
+				title: `${song.title}`,
+				sheets: DXsheets,
 				exclusivities: exclusivities,
 				categories: [song.category]
 			});
 		}
-
-		console.log(`Added ${song.title} (${song.sheets.length} sheets)`);
 	}
 });
 

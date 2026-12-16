@@ -4,11 +4,10 @@ A website built to allow for playing various rhythm games with [Archipelago](htt
 
 ## Supported Games List
 
-- CHUNITHM (Up through X-VERSE-X)
-- maimai DX (Up through CiRCLE PLUS, last updated 8/10)
-- Project Sekai: Colorful Stage (Last updated 8/10)
-- SOUND VOLTEX (Up through Nabla, Last updated 8/10)
-- WACCA (Up through ➕, Last updated 8/10)
+- CHUNITHM (Up through Mate)
+- maimai DX (Up through CiRCLE PLUS)
+- SOUND VOLTEX (Up through Nabla, Last updated 12/15)
+- WACCA (Up through ➕ Chuni Pt. 1)
 
 More games are always welcome, and you can view the [apworldGeneration](https://github.com/jaiocg/ArchipelagoRhythmGameManualSite/tree/main/apworldGeneration) folder on how to add new games.
 
@@ -35,9 +34,9 @@ Absolutely! You can suggest new games to add via GitHub Issues or directly on Di
 No, you can exclude specific versions or regions in the YAML, along with specific songs.
 
 Specific Region Excludes:
-- CHUNITHM: "Japan Exclusive", "Asia Exclusive"
-- maimai DX "Japan Exclusive", "Asia Exclusive"
-- Project Sekai: Colorful Stage: "JP Exclusive", "EN Exclusive"
+
+- CHUNITHM: "Japan", "Asia", "AOMN", "AOLD"
+- maimai DX "Japan", "Asia"
 - SOUND VOLTEX: N/A
 - WACCA: "Online"
 
@@ -51,6 +50,5 @@ If this happens due to a version/region exlcusion issue, please open a GitHub is
 
 - [archipelago.js](https://archipelago.js.org/stable/)
 - [adm-zip](https://github.com/cthackers/adm-zip) in apworldGeneration
-
 
 Specific data sources and format scripts can be found in the [apworldGeneration/utils](https://github.com/jaiocg/ArchipelagoRhythmGameManualSite/tree/main/apworldGeneration/utils) folder.
